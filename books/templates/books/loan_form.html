@@ -1,0 +1,131 @@
+{% extends 'books/base.html' %}
+{% block content %}
+<h1>📤 ثبت امانت جدید</h1>
+
+<div class="card-panel">
+<form method="post" id="issue-loan-form">
+    {% csrf_token %}
+    <div class="form-row search-picker" data-search-param="book_q">
+        <label for="book-search">جستجوی کتاب (آیدی نمبر، نام کتاب یا نویسنده؛ فقط نسخه‌های موجود):</label>
+        <input id="book-search" type="search" autocomplete="off"
+               placeholder="برای دیدن نتیجه، آیدی، نام کتاب یا نویسنده را بنویسید">
+        <input id="selected-book" type="hidden" name="book">
+        <div class="search-results" role="listbox" aria-label="نتایج کتاب" hidden></div>
+        <span class="search-selection" aria-live="polite"></span>
+    </div>
+
+    <div class="form-row search-picker" data-search-param="member_q">
+        <label for="member-search">جستجوی عضو (آیدی نمبر، نام یا تذکره):</label>
+        <input id="member-search" type="search" autocomplete="off"
+               placeholder="برای دیدن نتیجه، آیدی نمبر یا نام عضو را بنویسید">
+        <input id="selected-member" type="hidden" name="member">
+        <div class="search-results" role="listbox" aria-label="نتایج اعضا" hidden></div>
+        <span class="search-selection" aria-live="polite"></span>
+    </div>
+
+    <div class="form-row">
+        <label>مدت امانت (روز — خالی = پیش‌فرض تنظیمات):</label>
+        <input type="number" name="days" min="1" max="90" placeholder="14">
+    </div>
+
+    <button type="submit" class="btn btn-gold">ثبت امانت</button>
+    <a href="{% url 'home' %}" class="btn btn-outline">انصراف</a>
+    <div id="selection-error" class="msg error" role="alert" hidden>
+        ابتدا یک کتاب و یک عضو را جستجو و انتخاب کنید.
+    </div>
+</form>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    var form = document.getElementById('issue-loan-form');
+    var searchUrl = "{% url 'issue_loan' %}";
+
+    document.querySelectorAll('.search-picker').forEach(function (picker) {
+        var input = picker.querySelector('input[type="search"]');
+        var selected = picker.querySelector('input[type="hidden"]');
+        var results = picker.querySelector('.search-results');
+        var selection = picker.querySelector('.search-selection');
+        var parameter = picker.dataset.searchParam;
+        var controller;
+        var timer;
+
+        input.addEventListener('input', function () {
+            selected.value = '';
+            selection.textContent = '';
+            results.replaceChildren();
+            results.hidden = true;
+            window.clearTimeout(timer);
+            if (controller) {
+                controller.abort();
+            }
+
+            var query = input.value.trim();
+            if (!query) {
+                return;
+            }
+
+            timer = window.setTimeout(function () {
+                controller = new AbortController();
+                var url = new URL(searchUrl, window.location.origin);
+                url.searchParams.set(parameter, query);
+                fetch(url, {headers: {'Accept': 'application/json'}, signal: controller.signal})
+                    .then(function (response) {
+                        if (!response.ok) {
+                            throw new Error('Search request failed: ' + response.status);
+                        }
+                        return response.json();
+                    })
+                    .then(function (data) {
+                        results.replaceChildren();
+                        if (!data.results.length) {
+                            var empty = document.createElement('div');
+                            empty.className = 'msg warning';
+                            empty.textContent = 'نتیجه‌ای پیدا نشد.';
+                            results.appendChild(empty);
+                        } else {
+                            data.results.forEach(function (item) {
+                                var option = document.createElement('button');
+                                option.type = 'button';
+                                option.className = 'search-result';
+                                option.setAttribute('role', 'option');
+                                option.textContent = item.label;
+                                option.addEventListener('click', function () {
+                                    selected.value = item.id;
+                                    input.value = item.label;
+                                    selection.textContent = 'انتخاب شد: ' + item.label;
+                                    results.replaceChildren();
+                                    results.hidden = true;
+                                });
+                                results.appendChild(option);
+                            });
+                        }
+                        results.hidden = false;
+                    })
+                    .catch(function (error) {
+                        if (error.name !== 'AbortError') {
+                            console.error(error);
+                            results.replaceChildren();
+                            var failure = document.createElement('div');
+                            failure.className = 'msg error';
+                            failure.textContent = 'جستجو انجام نشد؛ صفحه را تازه‌سازی کنید و دوباره تلاش کنید.';
+                            results.appendChild(failure);
+                            results.hidden = false;
+                        }
+                    });
+            }, 250);
+        });
+    });
+
+    form.addEventListener('submit', function (event) {
+        var bookSelected = document.getElementById('selected-book').value;
+        var memberSelected = document.getElementById('selected-member').value;
+        var error = document.getElementById('selection-error');
+        error.hidden = Boolean(bookSelected && memberSelected);
+        if (!bookSelected || !memberSelected) {
+            event.preventDefault();
+            error.hidden = false;
+        }
+    });
+});
+</script>
+{% endblock %}

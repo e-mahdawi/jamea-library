@@ -1,0 +1,78 @@
+{% extends 'books/base.html' %}
+{% block content %}
+<h1>➕ ثبت عضو جدید</h1>
+
+<div class="card-panel">
+<form method="post">
+    {% csrf_token %}
+
+    <h3>اطلاعات هویتی</h3>
+    <div class="form-row">
+        <label>نمبر تذکره (منحصربه‌فرد):</label>
+        <input name="national_id" required>
+    </div>
+    <div class="form-row">
+        <label>اسم:</label>
+        <input name="first_name" required>
+    </div>
+    <div class="form-row">
+        <label>تخلص:</label>
+        <input name="last_name" required>
+    </div>
+    <div class="form-row">
+        <label>نام پدر:</label>
+        <input name="father_name" required>
+    </div>
+    <div class="form-row">
+        <label>جنسیت:</label>
+        <select name="gender">
+            <option value="M">مرد</option>
+            <option value="F">زن</option>
+        </select>
+    </div>
+
+    <h3>اطلاعات تماس</h3>
+    <div class="form-row">
+        <label>شماره تماس:</label>
+        <input name="phone" required>
+    </div>
+    <div class="form-row">
+        <label>تماس دوم (اختیاری):</label>
+        <input name="phone_alt">
+    </div>
+    <div class="form-row">
+        <label>آدرس:</label>
+        <textarea name="address" rows="2" required></textarea>
+    </div>
+
+    <h3>اطلاعات تکمیلی</h3>
+    <div class="form-row">
+        <label>نوع عضویت:</label>
+        <select name="membership_type">
+            <option value="temporary">موقت</option>
+            <option value="permanent" selected>دایمی</option>
+        </select>
+    </div>
+
+    <h3>ودیعه</h3>
+    <div class="form-row">
+        <label>مقدار ودیعه (افغانی):</label>
+        <input name="deposit_amount" type="number" step="0.01" value="500">
+    </div>
+    <div class="form-row">
+        <label>
+            <input type="checkbox" name="deposit_paid">
+            &nbsp; ودیعه پرداخت شده
+        </label>
+    </div>
+
+    <div class="form-row">
+        <label>یادداشت:</label>
+        <textarea name="notes" rows="2"></textarea>
+    </div>
+
+    <button type="submit" class="btn btn-gold">ثبت عضو</button>
+    <a href="{% url 'member_list' %}" class="btn btn-outline">انصراف</a>
+</form>
+</div>
+{% endblock %}

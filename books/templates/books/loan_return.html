@@ -1,0 +1,58 @@
+{% extends 'books/base.html' %}
+{% block content %}
+<h1>📥 ثبت برگشت کتاب</h1>
+
+<div class="card-panel">
+    <div style="background:var(--green-light); padding:14px; border-radius:8px; margin-bottom:20px;">
+        <strong>کتاب:</strong> {{ loan.book.book_code }} — {{ loan.book.title }}<br>
+        <strong>عضو:</strong> {{ loan.member.full_name }} ({{ loan.member.member_code }})<br>
+        <strong>تاریخ اخذ:</strong> {{ loan.borrow_date }} &nbsp;|&nbsp;
+        <strong>موعد:</strong> {{ loan.due_date }}
+        {% if loan.is_overdue %}
+            <span class="badge badge-danger">دیرکرد {{ loan.days_overdue }} روز</span>
+        {% endif %}
+    </div>
+
+    <form method="post">
+        {% csrf_token %}
+
+        <div class="form-row">
+            <label style="font-size:16px;">
+                <input type="checkbox" name="is_ok" id="is_ok" checked
+                       onchange="document.getElementById('problem-box').style.display = this.checked ? 'none' : 'block';">
+                &nbsp; کتاب سالم و کامل برگشت داده شد
+            </label>
+        </div>
+
+        <div id="problem-box" style="display:none;">
+            <div class="form-row" style="background:#fbe3e3; padding:14px; border-radius:6px; margin-bottom:14px;">
+                <label style="color:var(--red);">⚠️ مشکل کتاب:</label>
+                <select name="reason">
+                    <option value="">— انتخاب کنید —</option>
+                    <option value="damaged">آسیب‌دیده (عضو باید همان کتاب را بخرد و بیاورد)</option>
+                    <option value="lost">گم‌شده (عضو باید همان کتاب را بخرد و بیاورد)</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <label>وضعیت فعلی کتاب هنگام برگشت:</label>
+            <select name="condition">
+                <option value="excellent">عالی</option>
+                <option value="good" selected>خوب</option>
+                <option value="fair">متوسط</option>
+                <option value="poor">ضعیف</option>
+                <option value="repair">نیازمند تعمیر</option>
+            </select>
+        </div>
+
+        <div class="form-row">
+            <label>یادداشت (اختیاری):</label>
+            <textarea name="notes" rows="2" placeholder="مثلاً صفحه‌های ۱۵ تا ۲۰ پاره شده"></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-gold">ثبت برگشت</button>
+        <a href="{% url 'loan_list' %}" class="btn btn-outline">انصراف</a>
+    </form>
+</div>
+{% endblock %}

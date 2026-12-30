@@ -1,0 +1,53 @@
+{% extends 'books/base.html' %}
+{% load fa_digits %}
+{% block content %}
+<h1>📚 همه کتاب‌ها</h1>
+<div class="card-panel">
+<table class="data">
+    <tr>
+        <th>آیدی</th><th>نام کتاب</th><th>نویسنده</th>
+        <th>موقعیت</th><th>نسخه‌های موجود / کل</th><th>وضعیت</th><th></th>
+    </tr>
+    {% for book in page_obj.object_list %}
+    <tr>
+        <td><strong>{{ book.book_code }}</strong></td>
+        <td>{{ book.title }}</td>
+        <td>{{ book.author.full_name }}</td>
+        <td>{{ book.location }}</td>
+        <td>{{ book.stock_available }} / {{ book.stock_total }}</td>
+        <td>
+            {% if book.is_available %}
+                <span class="badge badge-ok">موجود</span>
+            {% elif book.is_on_loan %}
+                <span class="badge badge-warn">امانت داده شده</span>
+            {% else %}
+                <span class="badge badge-info">غیرقابل امانت</span>
+            {% endif %}
+        </td>
+        <td><a href="{% url 'book_detail' book.pk %}" class="btn"
+               style="padding:5px 12px; font-size:13px;">جزئیات</a></td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="7" style="text-align:center; color:#777;">کتابی ثبت نشده.</td></tr>
+    {% endfor %}
+</table>
+</div>
+
+{% if paginator.count %}
+<div style="display:flex; align-items:center; justify-content:center; gap:16px; margin-top:22px; flex-wrap:wrap;">
+    {% if page_obj.has_previous %}
+        <a class="btn" href="?page={{ page_obj.previous_page_number }}" style="padding:7px 18px; font-size:13px;">قبلی</a>
+    {% else %}
+        <span class="btn" style="padding:7px 18px; font-size:13px; opacity:.45; pointer-events:none;">قبلی</span>
+    {% endif %}
+    <span style="font-size:14px; color:var(--green-dark); font-weight:600;">
+        صفحه {{ page_obj.number|fa_digits }} از {{ paginator.num_pages|fa_digits }}
+    </span>
+    {% if page_obj.has_next %}
+        <a class="btn" href="?page={{ page_obj.next_page_number }}" style="padding:7px 18px; font-size:13px;">بعدی</a>
+    {% else %}
+        <span class="btn" style="padding:7px 18px; font-size:13px; opacity:.45; pointer-events:none;">بعدی</span>
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}

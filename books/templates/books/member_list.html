@@ -1,0 +1,75 @@
+{% extends 'books/base.html' %}
+{% load fa_digits %}
+{% block content %}
+<h1>👥 اعضای کتابخانه</h1>
+
+<div style="margin-bottom:18px;">
+    <a href="{% url 'member_create' %}" class="btn btn-gold">➕ ثبت عضو جدید</a>
+</div>
+
+<div class="card-panel" style="margin-bottom:20px;">
+    <form method="get">
+        <div class="form-row">
+            <input type="text" name="q" value="{{ q }}"
+                   placeholder="جستجو بر اساس نام، آیدی نمبر یا نمبر تذکره"
+                   style="font-size:16px;">
+        </div>
+        <button type="submit" class="btn btn-gold">جستجو</button>
+        {% if q %}
+            <a href="{% url 'member_list' %}" class="btn btn-outline">پاک کردن</a>
+        {% endif %}
+    </form>
+</div>
+
+{% if q %}
+<div class="card-panel" style="margin-bottom:20px;">
+    <h2>نایجات برای: «{{ q }}» — <a href="{% url 'member_list' %}">پاک کردن جستجو</a></h2>
+</div>
+{% endif %}
+
+<div class="card-panel">
+<table class="data">
+    <tr>
+        <th>آیدی نمبر</th><th>نام کامل</th><th>نمبر تذکره</th>
+        <th>تماس</th><th>نوع عضویت</th><th>کتاب‌های فعال</th><th>وضعیت</th>
+    </tr>
+    {% for m in page_obj.object_list %}
+    <tr>
+        <td><strong>{{ m.member_code }}</strong></td>
+        <td>{{ m.full_name }}</td>
+        <td>{{ m.national_id }}</td>
+        <td>{{ m.phone }}</td>
+        <td>{{ m.get_membership_type_display }}</td>
+        <td>{{ m.active_loans_count }}</td>
+        <td>
+            {% if m.is_active %}
+                <span class="badge badge-ok">فعال</span>
+            {% else %}
+                <span class="badge badge-danger">غیرفعال</span>
+            {% endif %}
+        </td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="7" style="text-align:center; color:#777;">عضوی ثبت نشده.</td></tr>
+    {% endfor %}
+</table>
+</div>
+
+{% if paginator.count %}
+<div style="display:flex; align-items:center; justify-content:center; gap:16px; margin-top:22px; flex-wrap:wrap;">
+    {% if page_obj.has_previous %}
+        <a class="btn" href="?page={{ page_obj.previous_page_number }}{% if q %}&q={{ q|urlencode }}{% endif %}" style="padding:7px 18px; font-size:13px;">قبلی</a>
+    {% else %}
+        <span class="btn" style="padding:7px 18px; font-size:13px; opacity:.45; pointer-events:none;">قبلی</span>
+    {% endif %}
+    <span style="font-size:14px; color:var(--green-dark); font-weight:600;">
+        صفحه {{ page_obj.number|fa_digits }} از {{ paginator.num_pages|fa_digits }}
+    </span>
+    {% if page_obj.has_next %}
+        <a class="btn" href="?page={{ page_obj.next_page_number }}{% if q %}&q={{ q|urlencode }}{% endif %}" style="padding:7px 18px; font-size:13px;">بعدی</a>
+    {% else %}
+        <span class="btn" style="padding:7px 18px; font-size:13px; opacity:.45; pointer-events:none;">بعدی</span>
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}

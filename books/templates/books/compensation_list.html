@@ -1,0 +1,77 @@
+{% extends 'books/base.html' %}
+{% load fa_digits %}
+{% block content %}
+<h1>⚖️ جبران‌های کتاب</h1>
+
+<div style="margin-bottom:18px;">
+    <a href="?status=pending" class="btn {% if status_filter != 'pending' %}btn-outline{% endif %}">در انتظار</a>
+    <a href="?status=fulfilled" class="btn {% if status_filter != 'fulfilled' %}btn-outline{% endif %}">جبران شده</a>
+    <a href="?status=waived" class="btn {% if status_filter != 'waived' %}btn-outline{% endif %}">بخشیده شده</a>
+    <a href="?status=all" class="btn {% if status_filter != 'all' %}btn-outline{% endif %}">همه</a>
+</div>
+
+<div class="card-panel">
+<table class="data">
+    <tr>
+        <th>کد امانت</th><th>کتاب</th><th>عضو</th><th>دلیل</th>
+        <th>تاریخ ثبت</th><th>وضعیت</th><th>عملیات</th>
+    </tr>
+    {% for c in page_obj.object_list %}
+    <tr>
+        <td>{{ c.loan.loan_code }}</td>
+        <td>{{ c.book_code_snapshot }} — {{ c.book_title_snapshot }}</td>
+        <td>{{ c.loan.member.full_name }}<br>
+            <small style="color:#888;">{{ c.loan.member.phone }}</small></td>
+        <td>
+            {% if c.reason == 'lost' %}
+                <span class="badge badge-danger">گم‌شده</span>
+            {% else %}
+                <span class="badge badge-warn">آسیب‌دیده</span>
+            {% endif %}
+        </td>
+        <td>{{ c.created_at|date:"Y-m-d" }}</td>
+        <td>
+            {% if c.status == 'pending' %}
+                <span class="badge badge-danger">در انتظار</span>
+            {% elif c.status == 'fulfilled' %}
+                <span class="badge badge-ok">جبران شده</span>
+            {% else %}
+                <span class="badge badge-info">بخشیده</span>
+            {% endif %}
+        </td>
+        <td>
+            {% if c.status == 'pending' %}
+            <a href="{% url 'compensation_fulfill' c.id %}" class="btn"
+               style="padding:6px 12px; font-size:13px;">ثبت جبران</a>
+            <a href="{% url 'compensation_waive' c.id %}" class="btn btn-danger"
+               style="padding:6px 12px; font-size:13px;"
+               onclick="return confirm('مطمئنید که می‌خواهید این جبران را ببخشید؟');">بخشش</a>
+            {% elif c.status == 'fulfilled' and c.replacement_book %}
+                <small>جایگزین: {{ c.replacement_book.book_code }}</small>
+            {% endif %}
+        </td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="7" style="text-align:center; color:#777;">موردی وجود ندارد.</td></tr>
+    {% endfor %}
+</table>
+</div>
+
+{% if paginator.count %}
+<div style="display:flex; align-items:center; justify-content:center; gap:16px; margin-top:22px; flex-wrap:wrap;">
+    {% if page_obj.has_previous %}
+        <a class="btn" href="?status={{ status_filter }}&amp;page={{ page_obj.previous_page_number }}" style="padding:7px 18px; font-size:13px;">قبلی</a>
+    {% else %}
+        <span class="btn" style="padding:7px 18px; font-size:13px; opacity:.45; pointer-events:none;">قبلی</span>
+    {% endif %}
+    <span style="font-size:14px; color:var(--green-dark); font-weight:600;">
+        صفحه {{ page_obj.number|fa_digits }} از {{ paginator.num_pages|fa_digits }}
+    </span>
+    {% if page_obj.has_next %}
+        <a class="btn" href="?status={{ status_filter }}&amp;page={{ page_obj.next_page_number }}" style="padding:7px 18px; font-size:13px;">بعدی</a>
+    {% else %}
+        <span class="btn" style="padding:7px 18px; font-size:13px; opacity:.45; pointer-events:none;">بعدی</span>
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}

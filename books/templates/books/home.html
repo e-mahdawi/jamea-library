@@ -1,0 +1,110 @@
+{% extends 'books/base.html' %}
+{% block content %}
+<h1>داشبورد کتابخانه</h1>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="num">{{ stats.total_books }}</div>
+        <div class="lbl">کل کتاب‌ها</div>
+    </div>
+    <div class="stat-card">
+        <div class="num">{{ stats.available }}</div>
+        <div class="lbl">موجود</div>
+    </div>
+    <div class="stat-card">
+        <div class="num">{{ stats.on_loan }}</div>
+        <div class="lbl">امانت داده شده</div>
+    </div>
+    <div class="stat-card {% if stats.overdue %}alert{% endif %}">
+        <div class="num">{{ stats.overdue }}</div>
+        <div class="lbl">دیرکرد</div>
+    </div>
+    <div class="stat-card {% if stats.pending_comp %}alert{% endif %}">
+        <div class="num">{{ stats.pending_comp }}</div>
+        <div class="lbl">جبران در انتظار</div>
+    </div>
+    <div class="stat-card">
+        <div class="num">{{ stats.total_members }}</div>
+        <div class="lbl">اعضای فعال</div>
+    </div>
+</div>
+
+<div class="card-panel" style="margin-bottom:25px;">
+    <h2>⏰ هشدارهای دیرکرد</h2>
+    {% if unread_notifications %}
+    <table class="data">
+        <tr><th>متن هشدار</th><th>زمان ثبت</th><th>عملیات</th></tr>
+        {% for n in unread_notifications %}
+        <tr>
+            <td>{{ n.message }}</td>
+            <td>{{ n.created_at|date:"Y-m-d H:i" }}</td>
+            <td>
+                <form method="post" action="{% url 'notification_mark_read' n.pk %}" style="margin:0;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-gold"
+                            style="padding:5px 12px; font-size:13px;">علامت‌گذاری خوانده‌شده</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}
+        <p style="color:#777;">هشدار دیرکردی وجود ندارد. الحمدلله.</p>
+    {% endif %}
+</div>
+
+<div class="card-panel" style="margin-bottom:25px;">
+    <h2>⚖️ جبران‌های در انتظار</h2>
+    {% if pending_comps %}
+    <table class="data">
+        <tr><th>کد امانت</th><th>کتاب</th><th>عضو</th><th>دلیل</th><th>عملیات</th></tr>
+        {% for c in pending_comps %}
+        <tr>
+            <td>{{ c.loan.loan_code }}</td>
+            <td>{{ c.book_title_snapshot }}</td>
+            <td>{{ c.loan.member.full_name }}</td>
+            <td>
+                {% if c.reason == 'lost' %}
+                    <span class="badge badge-danger">گم‌شده</span>
+                {% else %}
+                    <span class="badge badge-warn">آسیب‌دیده</span>
+                {% endif %}
+            </td>
+            <td>
+                <a href="{% url 'compensation_fulfill' c.id %}" class="btn"
+                   style="padding:5px 12px; font-size:13px;">ثبت جبران</a>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}
+        <p style="color:#777;">هیچ جبرانی در انتظار نیست. الحمدلله.</p>
+    {% endif %}
+</div>
+
+<div class="card-panel">
+    <h2>آخرین امانت‌های فعال</h2>
+    {% if recent_loans %}
+    <table class="data">
+        <tr><th>کد</th><th>کتاب</th><th>عضو</th><th>موعد</th><th>وضعیت</th></tr>
+        {% for loan in recent_loans %}
+        <tr>
+            <td>{{ loan.loan_code }}</td>
+            <td>{{ loan.book.title }}</td>
+            <td>{{ loan.member.full_name }}</td>
+            <td>{{ loan.due_date }}</td>
+            <td>
+                {% if loan.is_overdue %}
+                    <span class="badge badge-danger">دیرکرد</span>
+                {% else %}
+                    <span class="badge badge-ok">در مهلت</span>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}
+        <p style="color:#777;">امانت فعالی نیست.</p>
+    {% endif %}
+</div>
+{% endblock %}

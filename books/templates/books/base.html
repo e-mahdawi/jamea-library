@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}کتابخانه جامعه‌الاسلام{% endblock %}</title>
+    <style>
+        :root {
+            --green-dark:  #0b4d2c;
+            --green:       #136b3c;
+            --green-light: #e6f1ea;
+            --gold:        #c9a227;
+            --gold-light:  #f5e9c8;
+            --cream:       #faf6ec;
+            --ink:         #2a2a2a;
+            --red:         #a4262c;
+        }
+        * { box-sizing: border-box; }
+        body {
+            font-family: Tahoma, "B Nazanin", "Segoe UI", Arial, sans-serif;
+            margin: 0;
+            background-color: var(--cream);
+            background-image:
+                radial-gradient(circle at 25% 25%, rgba(201,162,39,.06) 0 8px, transparent 9px),
+                radial-gradient(circle at 75% 75%, rgba(19,107,60,.06) 0 8px, transparent 9px);
+            background-size: 60px 60px;
+            color: var(--ink);
+        }
+        .bismillah {
+            text-align: center;
+            padding: 18px 0 10px;
+            font-size: 22px;
+            color: var(--green-dark);
+            font-family: "Traditional Arabic", "Times New Roman", serif;
+            letter-spacing: 1px;
+        }
+        .bismillah::before, .bismillah::after {
+            content: "❁";
+            color: var(--gold);
+            margin: 0 14px;
+            font-size: 18px;
+        }
+        .header {
+            background: linear-gradient(135deg, var(--green-dark), var(--green));
+            color: #fff;
+            padding: 18px 30px;
+            border-bottom: 4px solid var(--gold);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 4px 12px rgba(0,0,0,.15);
+        }
+        .header .logo-area { display: flex; align-items: center; gap: 14px; }
+        .header .logo-area h1 { margin: 0; font-size: 22px; font-weight: 700; }
+        .header .logo-area small { display:block; font-size: 12px; color: var(--gold-light); margin-top: 3px;}
+        .nav {
+            background: var(--green-dark);
+            display: flex;
+            flex-wrap: wrap;
+            padding: 0 20px;
+            border-bottom: 2px solid var(--gold);
+        }
+        .nav a {
+            color: #fff;
+            text-decoration: none;
+            padding: 14px 20px;
+            font-size: 15px;
+            border-bottom: 3px solid transparent;
+            transition: .2s;
+        }
+        .nav a:hover {
+            background: rgba(201,162,39,.2);
+            border-bottom-color: var(--gold);
+        }
+        .container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+        .card-panel {
+            background: #fff;
+            border: 1px solid #e5ddc9;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 2px 10px rgba(0,0,0,.05);
+            position: relative;
+        }
+        .card-panel::before {
+            content: "";
+            position: absolute;
+            top: 8px; left: 8px; right: 8px; bottom: 8px;
+            border: 1px solid var(--gold-light);
+            border-radius: 6px;
+            pointer-events: none;
+        }
+        h1, h2, h3 { color: var(--green-dark); font-weight: 700; }
+        h1 { border-bottom: 3px double var(--gold); padding-bottom: 10px; }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 18px;
+            margin: 25px 0;
+        }
+        .stat-card {
+            background: linear-gradient(135deg, #fff, var(--green-light));
+            border-top: 4px solid var(--gold);
+            border-radius: 8px;
+            padding: 22px 16px;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,.06);
+            transition: .2s;
+        }
+        .stat-card:hover { transform: translateY(-3px); box-shadow: 0 6px 14px rgba(0,0,0,.12);}
+        .stat-card .num { font-size: 34px; font-weight: 800; color: var(--green-dark); }
+        .stat-card .lbl { margin-top: 6px; color: #555; font-size: 14px; }
+        .stat-card.alert { background: linear-gradient(135deg, #fff, #fbe3e3); border-top-color: var(--red); }
+        .stat-card.alert .num { color: var(--red); }
+
+        .btn {
+            display: inline-block;
+            padding: 10px 22px;
+            background: var(--green);
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            font-family: inherit;
+            font-size: 14px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: .2s;
+        }
+        .btn:hover { background: var(--green-dark); }
+        .btn-gold { background: var(--gold); color: var(--green-dark); font-weight: 700; }
+        .btn-gold:hover { background: #b8911f; }
+        .btn-danger { background: var(--red); }
+        .btn-outline { background: transparent; border: 2px solid var(--green); color: var(--green); }
+
+        table.data {
+            width: 100%;
+            border-collapse: collapse;
+            background: #fff;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        table.data th {
+            background: var(--green);
+            color: #fff;
+            padding: 12px 10px;
+            text-align: right;
+            font-size: 14px;
+        }
+        table.data td { padding: 11px 10px; border-bottom: 1px solid #eee; font-size: 14px; }
+        table.data tr:nth-child(even) td { background: #fbf9f3; }
+        table.data tr:hover td { background: var(--gold-light); }
+
+        .form-row { margin-bottom: 14px; }
+        .form-row label { display: block; margin-bottom: 6px; color: var(--green-dark); font-weight: 600; font-size: 14px; }
+        .form-row input, .form-row select, .form-row textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #cfc7b0;
+            border-radius: 6px;
+            font-family: inherit;
+            font-size: 14px;
+            background: #fffdf7;
+        }
+        .form-row input:focus, .form-row select:focus {
+            outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px var(--gold-light);
+        }
+        .search-results {
+            display: grid;
+            gap: 6px;
+            margin-top: 8px;
+            max-height: 240px;
+            overflow-y: auto;
+        }
+        .search-result {
+            width: 100%;
+            padding: 11px 13px;
+            border: 1px solid #e5ddc9;
+            border-radius: 6px;
+            background: #fffdf7;
+            color: var(--green-dark);
+            font-family: inherit;
+            font-size: 14px;
+            text-align: right;
+            cursor: pointer;
+        }
+        .search-result:hover, .search-result:focus {
+            border-color: var(--gold);
+            background: var(--gold-light);
+        }
+        .search-selection {
+            display: block;
+            margin-top: 8px;
+            color: var(--green-dark);
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .messages { margin-bottom: 18px; }
+        .msg { padding: 12px 16px; border-radius: 6px; margin-bottom: 8px; font-size: 14px; }
+        .msg.success { background: #e4f5e9; color: var(--green-dark); border-right: 4px solid var(--green); }
+        .msg.error   { background: #fbe3e3; color: var(--red);        border-right: 4px solid var(--red); }
+        .msg.warning { background: #fff8e1; color: #856404;           border-right: 4px solid var(--gold); }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .badge-ok      { background: #d4edda; color: #155724; }
+        .badge-warn    { background: #fff3cd; color: #856404; }
+        .badge-danger  { background: #f8d7da; color: #721c24; }
+        .badge-info    { background: #d1ecf1; color: #0c5460; }
+
+        .footer {
+            text-align: center;
+            padding: 25px;
+            margin-top: 40px;
+            color: #777;
+            font-size: 13px;
+            border-top: 1px solid #e5ddc9;
+        }
+        .footer .release-info {
+            display: block;
+            margin-top: 9px;
+            color: var(--green-dark);
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body>
+
+<div class="bismillah">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
+
+<div class="header">
+    <div class="logo-area">
+        <div style="font-size:36px;">📖</div>
+        <div>
+            <h1>کتابخانه جامعه‌الاسلام</h1>
+            <small>سیستم مدیریت کتابخانه</small>
+        </div>
+    </div>
+    <div style="font-size:14px; color:var(--gold-light);">
+        {% if user.is_authenticated %}خوش آمدید، {{ user.username }}{% endif %}
+    </div>
+</div>
+
+<div class="nav">
+    <a href="{% url 'home' %}">🏠 داشبورد</a>
+    <a href="{% url 'book_search' %}">🔍 جستجو</a>
+    <a href="{% url 'book_list' %}">📚 همه کتاب‌ها</a>
+    <a href="{% url 'add_book_simple' %}">➕ ثبت کتاب</a>
+    <a href="{% url 'member_list' %}">👥 اعضا</a>
+    <a href="{% url 'issue_loan' %}">📤 امانت دادن</a>
+    <a href="{% url 'loan_list' %}">📋 امانت‌های فعال</a>
+    <a href="{% url 'compensation_list' %}">⚖️ جبران‌ها</a>
+    <a href="/admin/">⚙️ مدیریت</a>
+</div>
+
+<div class="container">
+    {% if messages %}
+        <div class="messages">
+            {% for m in messages %}<div class="msg {{ m.tags }}">{{ m }}</div>{% endfor %}
+        </div>
+    {% endif %}
+    {% block content %}{% endblock %}
+</div>
+
+<div class="footer">
+    کتابخانه جامعه‌الاسلام &nbsp;|&nbsp; «خیرُ الناسِ مَن یَنفَعُ الناس» &nbsp;|&nbsp; بهترین مردم کسی است که به مردم سود رساند
+    <span class="release-info">نسخهٔ ۴ &nbsp;|&nbsp; آخرین به‌روزرسانی: ۹ جدی ۱۴۰۵</span>
+</div>
+
+</body>
+</html>

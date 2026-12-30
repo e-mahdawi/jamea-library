@@ -1,0 +1,5 @@
+# Runtime dependencies for Jamea Library
+# SQLite is built into Python - no database driver needed
+Django>=4.2,<5.0
+
+# PyInstaller is build-time only (used by build_exe.bat), not a runtime dep

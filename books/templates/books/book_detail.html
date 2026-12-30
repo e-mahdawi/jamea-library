@@ -1,0 +1,50 @@
+{% extends 'books/base.html' %}
+{% block content %}
+<h1>📖 {{ book.title }}</h1>
+
+<div class="card-panel">
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px;">
+        <div>
+            <p><strong>آیدی کتاب:</strong> {{ book.book_code }}</p>
+            <p><strong>نام کتاب:</strong> {{ book.title }}</p>
+            <p><strong>نویسنده:</strong> {{ book.author.full_name }}</p>
+            <p><strong>تاریخ ثبت:</strong> {{ book.created_at|date:"Y/m/d" }}</p>
+            <p><strong>نسخه‌های آمادهٔ امانت / کل:</strong>
+                {{ book.stock_available }} / {{ book.stock_total }}</p>
+        </div>
+        <div>
+            <p><strong>موقعیت:</strong> {{ book.location }}</p>
+            <p><strong>وضعیت:</strong>
+                {% if book.is_available %}
+                    <span class="badge badge-ok">موجود</span>
+                {% elif book.is_on_loan %}
+                    <span class="badge badge-warn">امانت داده شده</span>
+                {% else %}
+                    <span class="badge badge-info">غیرقابل امانت</span>
+                {% endif %}
+            </p>
+        </div>
+    </div>
+
+    <hr style="margin:20px 0; border:none; border-top:1px solid #e5ddc9;">
+    <a href="{% url 'book_list' %}" class="btn btn-outline">← بازگشت به لیست</a>
+</div>
+
+{% if book.loans.all %}
+<div class="card-panel" style="margin-top:20px;">
+    <h2>تاریخچه امانت</h2>
+    <table class="data">
+        <tr><th>کد امانت</th><th>عضو</th><th>اخذ</th><th>موعد</th><th>برگشت</th></tr>
+        {% for loan in book.loans.all %}
+        <tr>
+            <td>{{ loan.loan_code }}</td>
+            <td>{{ loan.member.full_name }}</td>
+            <td>{{ loan.borrow_date }}</td>
+            <td>{{ loan.due_date }}</td>
+            <td>{% if loan.returned_date %}{{ loan.returned_date }}{% else %}—{% endif %}</td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+{% endif %}
+{% endblock %}

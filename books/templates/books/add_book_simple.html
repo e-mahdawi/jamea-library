@@ -1,0 +1,57 @@
+{% extends 'books/base.html' %}
+{% block content %}
+<h1>➕ ثبت کتاب جدید</h1>
+
+<div class="card-panel">
+    <form method="post">
+        {% csrf_token %}
+        
+        <!-- نمایش خطاها -->
+        {% if form.errors %}
+        <div class="msg error">
+            لطفاً خطاهای زیر را برطرف کنید.
+        </div>
+        {% endif %}
+
+        <!-- فیلدها -->
+        {% for field in form %}
+        <div class="form-row">
+            <label>{{ field.label }}:</label>
+            {{ field }}
+            {% if field.help_text %}
+                <small style="color:#666; font-size:12px; display:block; margin-top:4px;">{{ field.help_text }}</small>
+            {% endif %}
+            {% if field.errors %}
+                <div style="color:red; font-size:13px;">{{ field.errors.0 }}</div>
+            {% endif %}
+        </div>
+        {% endfor %}
+
+        <div style="margin-top:20px;">
+            <button type="submit" class="btn btn-gold">ثبت کتاب</button>
+            <a href="{% url 'home' %}" class="btn btn-outline">انصراف</a>
+        </div>
+    </form>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    // پیدا کردن همه فیلدهای ورودی، لیست‌های کشویی و جعبه‌های متن
+    const inputs = document.querySelectorAll('input, select, textarea');
+    
+    inputs.forEach((input, index) => {
+        input.addEventListener('keydown', function(e) {
+            // اگر کلید اینتر زده شد
+            if (e.key === 'Enter') {
+                e.preventDefault(); // جلوگیری از ارسال ناخواسته فرم
+                
+                // رفتن به فیلد بعدی
+                if (index + 1 < inputs.length) {
+                    inputs[index + 1].focus();
+                }
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

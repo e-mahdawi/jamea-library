@@ -1,0 +1,37 @@
+{% extends 'books/base.html' %}
+{% block content %}
+<h1>✅ ثبت جبران</h1>
+
+<div class="card-panel">
+    <div style="background:var(--gold-light); padding:14px; border-radius:8px; margin-bottom:20px;">
+        <strong>عضو:</strong> {{ comp.loan.member.full_name }} ({{ comp.loan.member.member_code }})<br>
+        <strong>کتاب اصلی:</strong> {{ comp.book_code_snapshot }} — {{ comp.book_title_snapshot }}<br>
+        <strong>دلیل:</strong> {{ comp.get_reason_display }}<br>
+        {% if comp.notes %}<strong>یادداشت:</strong> {{ comp.notes }}{% endif %}
+    </div>
+
+    <div style="background:#fff8e1; padding:14px; border-right:4px solid var(--gold); margin-bottom:20px;">
+        💡 <strong>قبل از این کار:</strong> اگر عضو، کتاب جایگزین را آورد، ابتدا آن را به‌عنوان
+        یک کتاب جدید در <a href="/admin/books/book/add/">بخش مدیریت</a> ثبت کنید
+        (با همان نام و نویسنده — سیستم خودکار کد جدید سه‌رقمی می‌دهد)،
+        سپس اینجا انتخابش کنید.
+    </div>
+
+    <form method="post">
+        {% csrf_token %}
+        <div class="form-row">
+            <label>کتاب جایگزینی که عضو آورد:</label>
+            <select name="replacement_book" required>
+                <option value="">— انتخاب کنید —</option>
+                {% for b in available_books %}
+                <option value="{{ b.id }}">
+                    {{ b.book_code }} — {{ b.title }} / {{ b.author.full_name }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+        <button type="submit" class="btn btn-gold">تأیید جبران</button>
+        <a href="{% url 'compensation_list' %}" class="btn btn-outline">انصراف</a>
+    </form>
+</div>
+{% endblock %}

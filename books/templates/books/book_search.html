@@ -1,0 +1,54 @@
+{% extends 'books/base.html' %}
+{% block content %}
+<h1>🔍 جستجوی کتاب</h1>
+
+<div class="card-panel" style="margin-bottom:20px;">
+    <form method="get">
+        <div class="form-row">
+            <input type="text" name="q" value="{{ q }}"
+                   placeholder="نام کتاب، آیدی کتاب یا نام نویسنده را وارد کنید..."
+                   style="font-size:16px;">
+        </div>
+        <button type="submit" class="btn btn-gold">جستجو</button>
+        {% if q %}
+            <a href="{% url 'book_search' %}" class="btn btn-outline">پاک کردن</a>
+        {% endif %}
+    </form>
+</div>
+
+{% if q %}
+<div class="card-panel">
+    <h2>نتایج برای: «{{ q }}» — {{ books|length }} کتاب</h2>
+    {% if books %}
+    <table class="data">
+        <tr>
+            <th>آیدی</th><th>نام کتاب</th><th>نویسنده</th>
+            <th>موقعیت</th><th>نسخه‌های موجود / کل</th><th>وضعیت</th><th></th>
+        </tr>
+        {% for book in books %}
+        <tr>
+            <td><strong>{{ book.book_code }}</strong></td>
+            <td>{{ book.title }}</td>
+            <td>{{ book.author.full_name }}</td>
+            <td>{{ book.location }}</td>
+            <td>{{ book.stock_available }} / {{ book.stock_total }}</td>
+            <td>
+                {% if book.is_available %}
+                    <span class="badge badge-ok">موجود</span>
+                {% elif book.is_on_loan %}
+                    <span class="badge badge-warn">امانت داده شده</span>
+                {% else %}
+                    <span class="badge badge-info">غیرقابل امانت</span>
+                {% endif %}
+            </td>
+            <td><a href="{% url 'book_detail' book.pk %}" class="btn"
+                   style="padding:5px 12px; font-size:13px;">جزئیات</a></td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}
+        <p style="color:#777;">کتابی پیدا نشد.</p>
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}
